@@ -5,7 +5,7 @@ BijiBot adalah bot WhatsApp multi-device berbasis Baileys. Bot menangani perinta
 ## Fitur
 
 - Menu perintah dan utilitas terjemahan.
-- Pencarian metadata album melalui MusicBrainz dan cuplikan lirik melalui LRCLIB.
+- Pencarian metadata album melalui MusicBrainz.
 - Pemendekan URL HTTP/HTTPS melalui layanan TinyURL.
 - Moderasi tautan grup (aktif secara default) dan perintah admin grup: buka/tutup grup, ubah nama/deskripsi, tag anggota, kelola anggota, serta atur anti-link.
 - Konversi gambar/video menjadi stiker dan stiker menjadi gambar/video.
@@ -81,8 +81,8 @@ Prefix yang diperiksa oleh bot adalah `biji`. Contoh: `biji menu`.
 - Menu: `biji menu` atau `biji help`.
 - Grup: `biji open`, `biji close`, `biji setname`, `biji setdesc`, `biji tagall`, `biji add`, `biji kick`, `biji promote`, `biji demote`, `biji antilink`.
 - Media: `biji sticker`/`biji s`, `biji toimg`, `biji tovideo`.
-- Utilitas: `biji tr <kode_bahasa> <teks>`, `biji album <judul> [artis]`, `biji lirik <judul - artis>`, `biji cert <Nama> | <Judul/Event>`, `biji short <url>`.
-- YouTube/media: `biji yts <kata kunci>`, `biji play <judul lagu>`, `biji playandlyric <judul - artis>`, serta `biji ytmp3`, `biji ytmp4`, `biji tiktok`, `biji ig`, `biji fb`, `biji twitter`/`biji x`, dan `biji soundcloud` dengan URL.
+- Utilitas: `biji tr <kode_bahasa> <teks>`, `biji album <judul> [artis]`, `biji cert <Nama> | <Judul/Event>`, `biji short <url>`.
+- YouTube/media: `biji yts <kata kunci>`, `biji play <judul lagu>`, serta `biji ytmp3`, `biji ytmp4`, `biji tiktok`, `biji ig`, `biji fb`, `biji twitter`/`biji x`, dan `biji soundcloud` dengan URL.
 - Placeholder pencarian: `biji web`, `biji img`, dan `biji ringtone` belum memiliki implementasi provider.
 
 ### Pemendekan URL
