@@ -5,7 +5,13 @@ import {
   stickerToVideo,
   toStickerWebp
 } from '../lib/media.js';
-import { providers, shortenUrl, translateText } from '../lib/providers.js';
+import {
+  fetchLyricsLrclib,
+  providers,
+  searchAlbumMusicBrainz,
+  shortenUrl,
+  translateText
+} from '../lib/providers.js';
 
 const DOWNLOAD_PLATFORMS = new Set([
   'tiktok', 'ytmp4', 'ytmp3', 'ig', 'instagram',
@@ -54,6 +60,96 @@ export async function handleMediaCommand({ sock, msg, from, command, args, text 
       }
       const out = await translateText(targetLang, phrase);
       await sock.sendMessage(from, { text: out }, { quoted: msg });
+      break;
+    }
+
+    case 'album': {
+      if (!text) {
+        return sock.sendMessage(from, { text: 'Format: biji album <judul> [artis]' }, { quoted: msg });
+      }
+      const info = await searchAlbumMusicBrainz(text);
+      if (!info) {
+        return sock.sendMessage(from, { text: 'Album tidak ditemukan di MusicBrainz.' }, { quoted: msg });
+      }
+
+      const lines = [
+        `*${info.title}* — ${info.artist}`,
+        `Tipe: ${info.type}`,
+        `Rilis awal: ${info.firstReleaseDate}`,
+        info.trackCount ? `Jumlah track: ${info.trackCount}` : null,
+        `Info: ${info.url}`
+      ].filter(Boolean);
+      await sock.sendMessage(from, { text: lines.join('\n') }, { quoted: msg });
+      break;
+    }
+
+    case 'lyrics':
+    case 'lyric':
+    case 'lirik': {
+      if (!text) {
+        return sock.sendMessage(from, { text: 'Format: biji lyric <judul - artis>' }, { quoted: msg });
+      }
+      const lrc = await fetchLyricsLrclib(text);
+      if (!lrc || !lrc.plainLyrics) {
+        return sock.sendMessage(
+          from,
+          { text: 'Lirik tidak ditemukan. Coba cari lirik berlisensi lewat Google.' },
+          { quoted: msg }
+        );
+      }
+
+      const snippet = lrc.plainLyrics.split('\n').slice(0, 4).join('\n');
+      await sock.sendMessage(
+        from,
+        {
+          text: `*${lrc.trackName}* — ${lrc.artistName}\nAlbum: ${lrc.albumName}\n\n${snippet}\n\nCari lirik lengkap di Google.`
+        },
+        { quoted: msg }
+      );
+      break;
+    }
+
+    case 'playandlyric': {
+      if (!text) {
+        return sock.sendMessage(from, { text: 'Format: biji playandlyric <judul - artis>' }, { quoted: msg });
+      }
+      await sock.sendMessage(from, { text: 'Mengambil audio & info lirik...' }, { quoted: msg });
+
+      const [audioRes, lyricRes] = await Promise.allSettled([
+        providers.downloadMedia('play', text, { mode: 'audio' }),
+        fetchLyricsLrclib(text)
+      ]);
+
+      if (audioRes.status === 'fulfilled') {
+        const media = audioRes.value;
+        await sock.sendMessage(
+          from,
+          { audio: media.buffer, mimetype: media.mimetype, fileName: media.fileName },
+          { quoted: msg }
+        );
+      } else {
+        const reason = audioRes.reason instanceof Error
+          ? audioRes.reason.message
+          : String(audioRes.reason);
+        await sock.sendMessage(from, { text: `Audio gagal: ${reason}` }, { quoted: msg });
+      }
+
+      if (lyricRes.status === 'fulfilled' && lyricRes.value?.plainLyrics) {
+        const lrc = lyricRes.value;
+        const snippet = lrc.plainLyrics.split('\n').slice(0, 4).join('\n');
+        await sock.sendMessage(
+          from,
+          { text: `Info lirik *${lrc.trackName}* (${lrc.artistName}):\n${snippet}\nCari lengkapnya di Google.` },
+          { quoted: msg }
+        );
+      } else if (lyricRes.status === 'rejected') {
+        const reason = lyricRes.reason instanceof Error
+          ? lyricRes.reason.message
+          : String(lyricRes.reason);
+        await sock.sendMessage(from, { text: `Lirik gagal diambil: ${reason}` }, { quoted: msg });
+      } else {
+        await sock.sendMessage(from, { text: 'Lirik tidak ditemukan.' }, { quoted: msg });
+      }
       break;
     }
 
