@@ -1,12 +1,15 @@
+import { readFile } from 'node:fs/promises';
 import { config } from '../config.js';
 
 export function buildMenuText() {
   const p = config.prefix;
   return [
-    `*${config.botName} MENU*`,
+    `*BIJI BOT😹*`,
+    `*${config.botName} MENU ya gaes ya😹*`,
     `Prefix: \`${p}\``,
+    'bot rada ga beres itu mas, buang aja😂',
     '',
-    '*Admin Grup* (Khusus Admin & Bot Admin)',
+    '*Admin Grup* (Khusus Admin & Bot Admin loh ya😹😹)',
     `• ${p}open / ${p}groupopen`,
     `• ${p}close / ${p}groupclose`,
     `• ${p}setname <nama> / ${p}subject <nama>`,
@@ -18,7 +21,7 @@ export function buildMenuText() {
     `• ${p}demote <@user>`,
     `• ${p}antilink on|off`,
     '',
-    '*Stiker & Konversi Media* (Lokal via ffmpeg)',
+    '*Stiker & Konversi Media* kalo bikin stiker yang beres ya mas😂',
     `• ${p}sticker / ${p}s (reply/kirim gambar/video)`,
     `• ${p}toimg (reply stiker)`,
     `• ${p}tovideo (reply stiker)`,
@@ -28,7 +31,7 @@ export function buildMenuText() {
     `• ${p}cert <Nama> | <Judul/Event>`,
     `• ${p}short <url>`,
     '',
-    '*YouTube & Downloader* (yt-dlp)',
+    '*YouTube & Downloader* ',
     `• ${p}yts <kata kunci>`,
     `• ${p}play <judul lagu>`,
     `• ${p}ytmp3 <url> | ${p}ytmp4 <url>`,
@@ -42,5 +45,7 @@ export function buildMenuText() {
 }
 
 export async function handleMenuCommand({ sock, msg, from }) {
+  const image = await readFile(new URL('../immo.jpeg', import.meta.url));
+  await sock.sendMessage(from, { image, caption: `Minimal Immortal bossg` }, { quoted: msg });
   await sock.sendMessage(from, { text: buildMenuText() }, { quoted: msg });
 }

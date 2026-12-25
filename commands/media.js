@@ -31,17 +31,17 @@ export async function handleMediaCommand({ sock, msg, from, command, args, text 
         return sock.sendMessage(from, { text: 'Reply stiker dengan .toimg' }, { quoted: msg });
       }
       const png = await stickerToImage(media.buffer);
-      await sock.sendMessage(from, { image: png, caption: 'Sticker -> Image' }, { quoted: msg });
+      await sock.sendMessage(from, { image: png, caption: 'Sticker -> Image😂' }, { quoted: msg });
       break;
     }
 
     case 'tovideo': {
       const media = await downloadMediaFromMsg(msg, 'sticker');
       if (!media) {
-        return sock.sendMessage(from, { text: 'Reply stiker dengan .tovideo' }, { quoted: msg });
+        return sock.sendMessage(from, { text: 'Reply stiker dengan .tovideo😛' }, { quoted: msg });
       }
       const mp4 = await stickerToVideo(media.buffer);
-      await sock.sendMessage(from, { video: mp4, caption: 'Sticker -> Video' }, { quoted: msg });
+      await sock.sendMessage(from, { video: mp4, caption: 'Sticker -> Video😹' }, { quoted: msg });
       break;
     }
 
