@@ -15,7 +15,8 @@ import {
   handleBotCommand,
   isBotEnabledIn,
   isOwnerMessage,
-  setGlobalBotEnabled
+  setGlobalBotEnabled,
+  setGroupBotEnabled
 } from './lib/bot-state.js';
 
 const ADMIN_COMMANDS = new Set([
@@ -86,8 +87,21 @@ async function startBijiBot() {
       const command = (rawCmd || '').toLowerCase();
       const personalBotCommands = new Set(['jomok', 'suki', 'rongawi', 'pesnuk']);
 
-      if (msg.key.fromMe && !(owner && isPrefixed && (command === 'bot' || personalBotCommands.has(command)))) continue;
+      if (msg.key.fromMe && !(owner && isPrefixed && (command === 'bot' || command === 'grup' || personalBotCommands.has(command)))) continue;
       if (!owner && !isBotEnabledIn(from)) continue;
+      if (owner && isPrefixed && command === 'grup' && args.length === 1 && ['jomok', 'suki', 'news'].includes(args[0].toLowerCase())) {
+        const action = args[0].toLowerCase();
+        if (!isGroup) {
+          await sock.sendMessage(from, { text: 'Perintah ini hanya untuk grup.' }, { quoted: msg });
+          continue;
+        }
+        if (action !== 'news') setGroupBotEnabled(from, action === 'jomok');
+        const enabled = isBotEnabledIn(from);
+        await sock.sendMessage(from, {
+          text: `Grup ini dikasai oleh ${enabled ? 'jomok' : 'suki'}`
+        }, { quoted: msg });
+        continue;
+      }
       if (owner && isPrefixed && personalBotCommands.has(command) && args.length === 0) {
         if (command === 'jomok' || command === 'suki') {
           const enabled = command === 'jomok';
