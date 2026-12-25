@@ -11,7 +11,12 @@ import { getTextFromMessage } from './lib/media.js';
 import { enforceAntiLink, handleAdminCommand } from './commands/admin.js';
 import { handleMediaCommand } from './commands/media.js';
 import { handleMenuCommand } from './commands/menu.js';
-import { handleBotCommand, isBotEnabledIn, isOwnerMessage } from './lib/bot-state.js';
+import {
+  handleBotCommand,
+  isBotEnabledIn,
+  isOwnerMessage,
+  setGlobalBotEnabled
+} from './lib/bot-state.js';
 
 const ADMIN_COMMANDS = new Set([
   'open', 'groupopen', 'close', 'groupclose',
@@ -79,9 +84,25 @@ async function startBijiBot() {
       const withoutPrefix = isPrefixed ? normalizedBody.slice(config.prefix.length).trim() : '';
       const [rawCmd, ...args] = withoutPrefix.split(/\s+/);
       const command = (rawCmd || '').toLowerCase();
+      const personalBotCommands = new Set(['jomok', 'suki', 'rongawi', 'pesnuk']);
 
-      if (msg.key.fromMe && !(owner && command === 'bot' && isPrefixed)) continue;
+      if (msg.key.fromMe && !(owner && isPrefixed && (command === 'bot' || personalBotCommands.has(command)))) continue;
       if (!owner && !isBotEnabledIn(from)) continue;
+      if (owner && isPrefixed && personalBotCommands.has(command) && args.length === 0) {
+        if (command === 'jomok' || command === 'suki') {
+          const enabled = command === 'jomok';
+          setGlobalBotEnabled(enabled);
+          await sock.sendMessage(from, {
+            text: `Rongawi kini dikuasai oleh ${enabled ? 'jomok' : 'suki'}`
+          }, { quoted: msg });
+        } else {
+          const enabled = isBotEnabledIn(from);
+          await sock.sendMessage(from, {
+            text: `Rongawi kini dikuasai oleh ${enabled ? 'jomok' : 'suki'}`
+          }, { quoted: msg });
+        }
+        continue;
+      }
       if (owner && command === 'bot' && isPrefixed) {
         try {
           await handleBotCommand({ sock, msg, from, isGroup, args });
