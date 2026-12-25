@@ -11,6 +11,7 @@ import { getTextFromMessage } from './lib/media.js';
 import { enforceAntiLink, handleAdminCommand } from './commands/admin.js';
 import { handleMediaCommand } from './commands/media.js';
 import { handleMenuCommand } from './commands/menu.js';
+import { handleBotCommand, isBotEnabledIn, isOwnerMessage } from './lib/bot-state.js';
 
 const ADMIN_COMMANDS = new Set([
   'open', 'groupopen', 'close', 'groupclose',
@@ -64,12 +65,32 @@ async function startBijiBot() {
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     if (type !== 'notify') return;
     for (const msg of messages) {
-      if (!msg.message || msg.key.fromMe) continue;
+      if (!msg.message) continue;
 
       const from = msg.key.remoteJid;
       const isGroup = from.endsWith('@g.us');
       const body = getTextFromMessage(msg).trim();
       if (!body) continue;
+
+      const owner = await isOwnerMessage({ msg, sock, ownerNumber: config.ownerNumber });
+      const normalizedBody = body.replace(/\s+/g, ' ').trim();
+      const normalizedPrefix = config.prefix.toLowerCase();
+      const isPrefixed = normalizedBody.toLowerCase().startsWith(normalizedPrefix);
+      const withoutPrefix = isPrefixed ? normalizedBody.slice(config.prefix.length).trim() : '';
+      const [rawCmd, ...args] = withoutPrefix.split(/\s+/);
+      const command = (rawCmd || '').toLowerCase();
+
+      if (msg.key.fromMe && !(owner && command === 'bot' && isPrefixed)) continue;
+      if (!owner && !isBotEnabledIn(from)) continue;
+      if (owner && command === 'bot' && isPrefixed) {
+        try {
+          await handleBotCommand({ sock, msg, from, isGroup, args });
+        } catch (err) {
+          console.error(`[${config.botName}] Error (.bot):`, err);
+          await sock.sendMessage(from, { text: `Error: ${err.message}` }, { quoted: msg });
+        }
+        continue;
+      }
 
       if (isGroup) {
         const deleted = await enforceAntiLink({
@@ -82,14 +103,7 @@ async function startBijiBot() {
         if (deleted) continue;
       }
 
-      const normalizedBody = body.replace(/\s+/g, ' ').trim();
-      const normalizedPrefix = config.prefix.toLowerCase();
-
-      if (!normalizedBody.toLowerCase().startsWith(normalizedPrefix)) continue;
-
-      const withoutPrefix = normalizedBody.slice(config.prefix.length).trim();
-      const [rawCmd, ...args] = withoutPrefix.split(/\s+/);
-      const command = (rawCmd || '').toLowerCase();
+      if (!isPrefixed) continue;
       const text = args.join(' ');
 
       try {
