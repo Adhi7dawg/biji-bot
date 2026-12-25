@@ -26,6 +26,7 @@ export function buildMenuText() {
     '*Utilitas*',
     `• ${p}tr <kode_bahasa> <teks>`,
     `• ${p}cert <Nama> | <Judul/Event>`,
+    `• ${p}short <url>`,
     '',
     '*YouTube & Downloader* (yt-dlp)',
     `• ${p}yts <kata kunci>`,

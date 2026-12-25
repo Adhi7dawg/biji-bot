@@ -5,7 +5,7 @@ import {
   stickerToVideo,
   toStickerWebp
 } from '../lib/media.js';
-import { providers, translateText } from '../lib/providers.js';
+import { providers, shortenUrl, translateText } from '../lib/providers.js';
 
 const DOWNLOAD_PLATFORMS = new Set([
   'tiktok', 'ytmp4', 'ytmp3', 'ig', 'instagram',
@@ -67,6 +67,17 @@ export async function handleMediaCommand({ sock, msg, from, command, args, text 
         { document: svg, mimetype: 'image/svg+xml', fileName: `${name || 'certificate'}.svg` },
         { quoted: msg }
       );
+      break;
+    }
+
+    case 'short':
+    case 'shorten': {
+      const url = (args[0] || '').trim();
+      if (!url) {
+        return sock.sendMessage(from, { text: 'Format: biji short <url>' }, { quoted: msg });
+      }
+      const shortUrl = await shortenUrl(url);
+      await sock.sendMessage(from, { text: `Short link:\n${shortUrl}` }, { quoted: msg });
       break;
     }
 
