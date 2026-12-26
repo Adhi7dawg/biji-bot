@@ -52,7 +52,7 @@ async function startBijiBot() {
       qrcode.generate(qr, { small: true });
     }
     if (connection === 'open') {
-      console.log(`[${config.botName}] Aktif (tanpa OpenAI).`);
+      console.log(`[${config.botName}] Aktif lurr😹😹`);
     }
     if (connection === 'close') {
       const code = lastDisconnect?.error instanceof Boom
