@@ -14,5 +14,6 @@ export const config = {
     author: process.env.STICKER_AUTHOR || 'Multi-Device'
   },
   // Opsional: isi jika ingin pakai endpoint translate sendiri (mis. LibreTranslate)
-  translateEndpoint: process.env.TRANSLATE_ENDPOINT || 'https://translate.googleapis.com/translate_a/single'
+  translateEndpoint: process.env.TRANSLATE_ENDPOINT || 'https://translate.googleapis.com/translate_a/single',
+  libreOfficePath: process.env.LIBREOFFICE_PATH || 'soffice'
 };

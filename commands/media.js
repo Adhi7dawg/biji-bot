@@ -7,6 +7,7 @@ import {
   toStickerWebp
 } from '../lib/media.js';
 import {
+  convertFileToPdf,
   convertWithMarkItDown,
   providers,
   searchAlbumMusicBrainz,
@@ -118,6 +119,48 @@ export async function handleMediaCommand({ sock, msg, from, command, args, text 
         },
         { quoted: msg }
       );
+      break;
+    }
+
+    case 'topdf':
+    case 'filetopdf': {
+      const media = await downloadMediaFromMsg(msg);
+      if (!media || !['document', 'image'].includes(media.type)) {
+        return sock.sendMessage(from, {
+          text: 'Kirim atau reply dokumen/gambar yang didukung LibreOffice lalu ketik *biji topdf*. Contoh: DOCX, XLSX, PPTX, TXT, HTML, atau CSV.'
+        }, { quoted: msg });
+      }
+      await sock.sendMessage(from, { text: 'Mengonversi file ke PDF...' }, { quoted: msg });
+      const extensionByMime = {
+        'application/pdf': '.pdf',
+        'application/msword': '.doc',
+        'application/vnd.openxmlformats-officedocument.wordprocessingml.document': '.docx',
+        'application/vnd.ms-excel': '.xls',
+        'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': '.xlsx',
+        'application/vnd.ms-powerpoint': '.ppt',
+        'application/vnd.openxmlformats-officedocument.presentationml.presentation': '.pptx',
+        'application/vnd.oasis.opendocument.text': '.odt',
+        'application/vnd.oasis.opendocument.spreadsheet': '.ods',
+        'application/vnd.oasis.opendocument.presentation': '.odp',
+        'text/plain': '.txt',
+        'text/html': '.html',
+        'text/csv': '.csv',
+        'application/rtf': '.rtf'
+      };
+      const imageExtension = media.type === 'image'
+        ? ({ 'image/jpeg': '.jpg', 'image/png': '.png', 'image/webp': '.webp', 'image/gif': '.gif' }[media.mimetype] || '.jpg')
+        : '';
+      const fallbackName = media.type === 'image'
+        ? `image${imageExtension}`
+        : `document${extensionByMime[media.mimetype] || ''}`;
+      const inputName = media.fileName || fallbackName;
+      const pdf = await convertFileToPdf(media.buffer, inputName);
+      const stem = inputName.replace(/\.[^.]+$/, '').replace(/[\\/:*?"<>|]/g, '_');
+      await sock.sendMessage(from, {
+        document: pdf,
+        mimetype: 'application/pdf',
+        fileName: `${stem || 'document'}.pdf`
+      }, { quoted: msg });
       break;
     }
 
