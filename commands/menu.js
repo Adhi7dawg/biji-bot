@@ -25,7 +25,6 @@ export function buildMenuText() {
     `• ${p}sticker / ${p}s (reply/kirim gambar/video)`,
     `• ${p}toimg (reply stiker)`,
     `• ${p}tovideo (reply stiker)`,
-    `• ${p}soundsticker / ${p}stickersound [5|10] <judul audio> (reply gambar/video)`,
     `• ${p}statusvid [judul audio] (reply gambar/video; video Status 9:16)`,
     `• ${p}sfx <nama efek> (provider perlu dipasang)`,
     '',
