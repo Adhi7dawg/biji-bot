@@ -1,5 +1,7 @@
 import {
   buildCertificateSvg,
+  buildSoundStickerMp4,
+  buildStatusVideo916,
   downloadMediaFromMsg,
   stickerToImage,
   stickerToVideo,
@@ -128,6 +130,53 @@ export async function handleMediaCommand({ sock, msg, from, command, args, text 
         { audio: media.buffer, mimetype: media.mimetype, fileName: media.fileName },
         { quoted: msg }
       );
+      break;
+    }
+
+    case 'soundsticker': {
+      const dur = Number(args[0]) === 10 ? 10 : 5;
+      const hasDuration = Number(args[0]) === 5 || Number(args[0]) === 10;
+      const queryOrUrl = args.slice(hasDuration ? 1 : 0).join(' ');
+      const media = await downloadMediaFromMsg(msg);
+      if (!media || !['image', 'video'].includes(media.type)) {
+        return sock.sendMessage(from, { text: 'Format: reply gambar/video lalu ketik biji soundsticker [5|10] [judul audio]' }, { quoted: msg });
+      }
+
+      let audioBuf = null;
+      const quotedAudio = await downloadMediaFromMsg(msg, 'audio');
+      if (quotedAudio?.buffer) {
+        audioBuf = quotedAudio.buffer;
+      } else if (queryOrUrl) {
+        const dl = await providers.downloadMedia('play', queryOrUrl, { mode: 'audio' });
+        audioBuf = dl.buffer;
+      } else {
+        return sock.sendMessage(from, { text: 'Reply audio atau sertakan judul lagu/SFX untuk soundsticker.' }, { quoted: msg });
+      }
+
+      const mp4 = await buildSoundStickerMp4(media.buffer, media.type, audioBuf, dur);
+      await sock.sendMessage(from, { video: mp4, caption: `Sound sticker (${dur}s) — simpan & import manual di WA bila perlu.` }, { quoted: msg });
+      break;
+    }
+
+    case 'statusvid': {
+      const media = await downloadMediaFromMsg(msg);
+      if (!media || !['image', 'video'].includes(media.type)) {
+        return sock.sendMessage(from, { text: 'Reply gambar/video lalu ketik biji statusvid [judul audio]' }, { quoted: msg });
+      }
+      let audioBuf = null;
+      if (text) {
+        const dl = await providers.downloadMedia('play', text, { mode: 'audio' });
+        audioBuf = dl.buffer;
+      }
+      const mp4 = await buildStatusVideo916(media.buffer, media.type, audioBuf, 5);
+      await sock.sendMessage(from, { video: mp4, caption: 'Siap upload ke Status WA (9:16)' }, { quoted: msg });
+      break;
+    }
+
+    case 'sfx': {
+      if (!text) return sock.sendMessage(from, { text: 'Format: biji sfx <nama sound effect>' }, { quoted: msg });
+      const res = await providers.searchSoundEffect(text);
+      await sock.sendMessage(from, { text: JSON.stringify(res, null, 2) }, { quoted: msg });
       break;
     }
 
