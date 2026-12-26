@@ -7,6 +7,7 @@ BijiBot adalah bot WhatsApp multi-device berbasis Baileys. Bot menangani perinta
 - Menu perintah dan utilitas terjemahan.
 - Pencarian metadata album melalui MusicBrainz.
 - Pemendekan URL HTTP/HTTPS melalui layanan TinyURL.
+- Konversi dokumen atau halaman web ke Markdown menggunakan `markitdown`.
 - Moderasi tautan grup (aktif secara default) dan perintah admin grup: buka/tutup grup, ubah nama/deskripsi, tag anggota, kelola anggota, serta atur anti-link.
 - Konversi gambar/video menjadi stiker dan stiker menjadi gambar/video.
 - Pembuatan sertifikat SVG.
@@ -38,9 +39,11 @@ Pengaturan anti-link per grup disimpan di memori proses, sehingga kembali ke nil
 - Node.js dan npm. Versi minimum belum ditetapkan di `package.json` (**[uncertain]**).
 - `ffmpeg` untuk konversi media.
 - `yt-dlp` untuk pencarian/pengunduhan YouTube dan media yang didukungnya.
+- `markitdown` CLI untuk konversi dokumen dan URL ke Markdown.
 - Akses internet dan akun WhatsApp untuk menautkan bot.
 
-Pastikan `ffmpeg` dan `yt-dlp` dapat dijalankan dari `PATH`.
+Pastikan `ffmpeg`, `yt-dlp`, dan `markitdown` dapat dijalankan dari `PATH`.
+Instal MarkItDown dengan `pip install markitdown` jika belum tersedia.
 
 Dependensi npm yang tercantum di `package.json` meliputi Baileys untuk koneksi WhatsApp, `@hapi/boom` untuk kode disconnect, `pino` untuk logger, `qrcode-terminal` untuk menampilkan QR, dan `dotenv` untuk memuat konfigurasi lingkungan.
 
@@ -81,7 +84,7 @@ Prefix yang diperiksa oleh bot adalah `biji`. Contoh: `biji menu`.
 - Menu: `biji menu` atau `biji help`.
 - Grup: `biji open`, `biji close`, `biji setname`, `biji setdesc`, `biji tagall`, `biji add`, `biji kick`, `biji promote`, `biji demote`, `biji antilink`.
 - Media: `biji sticker`/`biji s`, `biji toimg`, `biji tovideo`.
-- Utilitas: `biji tr <kode_bahasa> <teks>`, `biji album <judul> [artis]`, `biji cert <Nama> | <Judul/Event>`, `biji short <url>`.
+- Utilitas: `biji tr <kode_bahasa> <teks>`, `biji album <judul> [artis]`, `biji cert <Nama> | <Judul/Event>`, `biji short <url>`, `biji md <url>` atau reply dokumen dengan `biji md`.
 - YouTube/media: `biji yts <kata kunci>`, `biji play <judul lagu>`, serta `biji ytmp3`, `biji ytmp4`, `biji tiktok`, `biji ig`, `biji fb`, `biji twitter`/`biji x`, dan `biji soundcloud` dengan URL.
 - Placeholder pencarian: `biji web`, `biji img`, dan `biji ringtone` belum memiliki implementasi provider.
 
@@ -90,6 +93,10 @@ Prefix yang diperiksa oleh bot adalah `biji`. Contoh: `biji menu`.
 Gunakan `biji short <url>` untuk membuat tautan pendek melalui TinyURL. URL harus berupa alamat HTTP atau HTTPS yang valid. Perintah mengirimkan hasil tautan pendek ke percakapan WhatsApp; jika URL tidak valid atau layanan TinyURL tidak dapat dijangkau, bot akan mengirim pesan error.
 
 Perintah admin hanya bekerja di grup, dan memerlukan pengirim serta bot sebagai admin grup.
+
+### Konversi ke Markdown
+
+Gunakan `biji md <url>` untuk mengonversi halaman atau dokumen dari URL HTTP/HTTPS. Untuk dokumen WhatsApp, reply pesannya dengan `biji md`. Alias perintahnya adalah `biji markitdown`. Hasil dikirim sebagai file `converted.md`; MarkItDown harus sudah terpasang dan tersedia di `PATH`.
 
 ## Build dan pengujian
 

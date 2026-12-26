@@ -7,6 +7,7 @@ import {
   toStickerWebp
 } from '../lib/media.js';
 import {
+  convertWithMarkItDown,
   providers,
   searchAlbumMusicBrainz,
   shortenUrl,
@@ -80,6 +81,43 @@ export async function handleMediaCommand({ sock, msg, from, command, args, text 
         `Info: ${info.url}`
       ].filter(Boolean);
       await sock.sendMessage(from, { text: lines.join('\n') }, { quoted: msg });
+      break;
+    }
+
+    case 'md':
+    case 'markitdown': {
+      const urlArg = args[0] && /^https?:\/\//i.test(args[0]) ? args[0].trim() : null;
+      let mdText = '';
+
+      if (urlArg) {
+        await sock.sendMessage(from, { text: 'Mengonversi URL ke Markdown...' }, { quoted: msg });
+        mdText = await convertWithMarkItDown({ url: urlArg });
+      } else {
+        const media = await downloadMediaFromMsg(msg, 'document');
+        if (!media) {
+          return sock.sendMessage(
+            from,
+            { text: 'Format: reply dokumen (PDF/DOCX/XLSX/PPTX/HTML/CSV) dengan *biji md* atau *biji md <url>' },
+            { quoted: msg }
+          );
+        }
+        await sock.sendMessage(from, { text: 'Mengonversi dokumen ke Markdown...' }, { quoted: msg });
+        mdText = await convertWithMarkItDown({ buffer: media.buffer, fileName: media.fileName });
+      }
+
+      if (!mdText) {
+        return sock.sendMessage(from, { text: 'Hasil konversi kosong.' }, { quoted: msg });
+      }
+
+      await sock.sendMessage(
+        from,
+        {
+          document: Buffer.from(mdText, 'utf8'),
+          mimetype: 'text/markdown',
+          fileName: 'converted.md'
+        },
+        { quoted: msg }
+      );
       break;
     }
 

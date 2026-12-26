@@ -33,6 +33,7 @@ export function buildMenuText() {
     `• ${p}album <judul> [artis]`,
     `• ${p}cert <Nama> | <Judul/Event>`,
     `• ${p}short <url>`,
+    `• ${p}md <url> / reply dokumen (MarkItDown)`,
     '',
     '*YouTube & Downloader* ',
     `• ${p}yts <kata kunci>`,
