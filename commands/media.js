@@ -133,7 +133,8 @@ export async function handleMediaCommand({ sock, msg, from, command, args, text 
       break;
     }
 
-    case 'soundsticker': {
+    case 'soundsticker':
+    case 'stickersound': {
       const dur = Number(args[0]) === 10 ? 10 : 5;
       const hasDuration = Number(args[0]) === 5 || Number(args[0]) === 10;
       const queryOrUrl = args.slice(hasDuration ? 1 : 0).join(' ');
