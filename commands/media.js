@@ -8,12 +8,12 @@ import {
 } from '../lib/media.js';
 import {
   convertFileToPdf,
-  convertWithMarkItDown,
   providers,
   searchAlbumMusicBrainz,
   shortenUrl,
   translateText
 } from '../lib/providers.js';
+import { markdownHandlerFor } from '../lib/markdown.js';
 
 const DOWNLOAD_PLATFORMS = new Set([
   'tiktok', 'ytmp4', 'ytmp3', 'ig', 'instagram',
@@ -86,39 +86,41 @@ export async function handleMediaCommand({ sock, msg, from, command, args, text 
     }
 
     case 'md':
-    case 'markitdown': {
-      const urlArg = args[0] && /^https?:\/\//i.test(args[0]) ? args[0].trim() : null;
-      let mdText = '';
-
-      if (urlArg) {
-        await sock.sendMessage(from, { text: 'Mengonversi URL ke Markdown...' }, { quoted: msg });
-        mdText = await convertWithMarkItDown({ url: urlArg });
-      } else {
-        const media = await downloadMediaFromMsg(msg, 'document');
-        if (!media) {
-          return sock.sendMessage(
-            from,
-            { text: 'Format: reply dokumen (PDF/DOCX/XLSX/PPTX/HTML/CSV) dengan *biji md* atau *biji md <url>' },
-            { quoted: msg }
-          );
+    case 'txtmd':
+    case 'docxmd':
+    case 'pdfmd':
+    case 'imgmd': {
+      try {
+        const media = await downloadMediaFromMsg(msg);
+        if (!media || !['document', 'image'].includes(media.type)) {
+          return sock.sendMessage(from, {
+            text: 'Reply atau kirim file .txt, .docx, .pdf, .png, .jpg, .jpeg, atau .webp lalu ketik perintah konversi.'
+          }, { quoted: msg });
         }
-        await sock.sendMessage(from, { text: 'Mengonversi dokumen ke Markdown...' }, { quoted: msg });
-        mdText = await convertWithMarkItDown({ buffer: media.buffer, fileName: media.fileName });
+        const imageExt = { 'image/png': '.png', 'image/jpeg': '.jpg', 'image/webp': '.webp' }[media.mimetype];
+        const fileName = media.fileName || (imageExt ? `image${imageExt}` : 'document');
+        const extension = fileName.split('.').pop().toLowerCase();
+        const expected = { txtmd: 'txt', docxmd: 'docx', pdfmd: 'pdf', imgmd: ['png', 'jpg', 'jpeg', 'webp'] }[command];
+        if (expected && !(Array.isArray(expected) ? expected.includes(extension) : extension === expected)) {
+          return sock.sendMessage(from, { text: `File tidak cocok untuk biji ${command}. Ekstensi terdeteksi: .${extension}.` }, { quoted: msg });
+        }
+        const handler = markdownHandlerFor(fileName);
+        if (!handler) {
+          return sock.sendMessage(from, { text: `Ekstensi .${extension} belum didukung. Gunakan .txt, .docx, .pdf, .png, .jpg, .jpeg, atau .webp.` }, { quoted: msg });
+        }
+        await sock.sendMessage(from, { text: 'Mengonversi file ke Markdown...' }, { quoted: msg });
+        const mdText = await handler(media.buffer, fileName);
+        if (!mdText) {
+          return sock.sendMessage(from, { text: 'Tidak ada teks yang dapat diekstrak dari file.' }, { quoted: msg });
+        }
+        const stem = fileName.replace(/\.[^.]+$/, '').replace(/[^\w.-]/g, '_') || 'converted';
+        await sock.sendMessage(from, {
+          document: Buffer.from(mdText, 'utf8'), mimetype: 'text/markdown', fileName: `${stem}.md`
+        }, { quoted: msg });
+      } catch (error) {
+        console.error(`[BijiBot] Markdown conversion failed (${command}):`, error);
+        await sock.sendMessage(from, { text: `Konversi Markdown gagal: ${error.message || 'kesalahan tidak diketahui'}` }, { quoted: msg });
       }
-
-      if (!mdText) {
-        return sock.sendMessage(from, { text: 'Hasil konversi kosong.' }, { quoted: msg });
-      }
-
-      await sock.sendMessage(
-        from,
-        {
-          document: Buffer.from(mdText, 'utf8'),
-          mimetype: 'text/markdown',
-          fileName: 'converted.md'
-        },
-        { quoted: msg }
-      );
       break;
     }
 
