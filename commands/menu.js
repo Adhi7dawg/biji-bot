@@ -33,14 +33,16 @@ export function buildMenuText() {
     `• ${p}album <judul> [artis]`,
     `• ${p}cert <Nama> | <Judul/Event>`,
     `• ${p}short <url>`,
+    '',
+    `*PDF*`,
+    `• ${p}topdf (kirim atau reply dokumen untuk dijadikan PDF)`,
+    '',
+    '*MARKDOWN*',
     `• ${p} txtmd (reply file .txt)`,
     `• ${p} docxmd (reply file .docx; Pandoc)`,
     `• ${p} pdfmd (reply file .pdf; pdftotext)`,
     `• ${p} imgmd (reply gambar; Tesseract OCR)`,
     `• ${p} md (router otomatis berdasarkan ekstensi)`,
-    '',
-    `*PDF*`,
-    `• ${p}topdf (kirim atau reply dokumen untuk dijadikan PDF)`,
     '',
     '*YouTube & Downloader* ',
     `• ${p}yts <kata kunci>`,
@@ -51,12 +53,13 @@ export function buildMenuText() {
     `• ${p}spotify / ${p}joox (info saja, pakai ${p}play)`,
     '',
     '*Search Lainnya* (Perlu API)',
-    `• ${p}web <query> | ${p}img <query> | ${p}ringtone <query>`
+    `• ${p}web <query> | ${p}img <query> | ${p}ringtone <query>`,
+    '',
+    `kode BijiBot ini : https://github.com/Adhi7dawg/biji-bot`
   ].join('\n');
 }
 
 export async function handleMenuCommand({ sock, msg, from }) {
   const image = await readFile(new URL('../immo.jpeg', import.meta.url));
-  await sock.sendMessage(from, { image, caption: `Minimal Immortal bossg` }, { quoted: msg });
-  await sock.sendMessage(from, { text: buildMenuText() }, { quoted: msg });
+  await sock.sendMessage(from, { image, caption: buildMenuText() }, { quoted: msg });
 }
