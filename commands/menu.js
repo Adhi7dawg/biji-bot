@@ -22,7 +22,7 @@ export function buildMenuText() {
     `• ${p}antilink on|off`,
     '',
     '*Stiker & Konversi Media* kalo bikin stiker yang beres ya mas😂',
-    `• ${p}sticker / ${p}s (reply/kirim gambar/video)`,
+    `• ${p}sticker / ${p}s (reply/kirim gambar/video/GIF)`,
     `• ${p}toimg (reply stiker)`,
     `• ${p}tovideo (reply stiker)`,
     `• ${p}statusvid [judul audio] (reply gambar/video; video Status 9:16)`,

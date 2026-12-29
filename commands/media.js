@@ -25,8 +25,8 @@ export async function handleMediaCommand({ sock, msg, from, command, args, text 
     case 'sticker':
     case 's': {
       const media = await downloadMediaFromMsg(msg);
-      if (!media || !['image', 'video'].includes(media.type)) {
-        return sock.sendMessage(from, { text: 'Kirim atau reply gambar/video dengan .sticker' }, { quoted: msg });
+      if (!media || !['image', 'video', 'gif'].includes(media.type)) {
+        return sock.sendMessage(from, { text: 'Kirim atau reply gambar/video/GIF dengan .sticker' }, { quoted: msg });
       }
       const webp = await toStickerWebp(media.buffer, media.type);
       await sock.sendMessage(from, { sticker: webp }, { quoted: msg });
